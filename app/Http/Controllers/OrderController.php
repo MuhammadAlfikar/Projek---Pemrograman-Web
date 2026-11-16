@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
+use App\Notifications\OrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Notifications\OrderNotification;
-use Midtrans\Config;
-use Midtrans\Snap;
 
 class OrderController extends Controller
 {
@@ -20,8 +20,12 @@ class OrderController extends Controller
         $buyNow = session('buy_now');
 
         if ($buyNow) {
-            $product = \App\Models\Product::with('umkm')
-                ->findOrFail($buyNow['product_id']);
+            $product = Product::with('umkm')->findOrFail($buyNow['product_id']);
+
+            if ($product->status !== 'active' || $product->stock < $buyNow['quantity']) {
+                return redirect()->route('cart.index')
+                    ->with('error', 'Produk tidak tersedia atau stok tidak mencukupi.');
+            }
 
             $virtualCart = new Cart([
                 'product_id' => $product->id,
@@ -41,8 +45,15 @@ class OrderController extends Controller
                 ->with('error', 'Keranjang kosong.');
         }
 
+        foreach ($carts as $cart) {
+            if (! $cart->product || $cart->product->status !== 'active') {
+                return redirect()->route('cart.index')
+                    ->with('error', 'Ada produk yang sudah tidak tersedia.');
+            }
+        }
+
         $subtotal = $carts->sum(
-            fn ($c) => $c->product->price * $c->quantity
+            fn ($cart) => $cart->product->price * $cart->quantity
         );
 
         return view('orders.checkout', [
@@ -63,33 +74,10 @@ class OrderController extends Controller
             'shipping_name' => 'required|string|max:255',
             'shipping_phone' => 'required|string|max:20',
             'shipping_address' => 'required|string',
-            'shipping_area' => 'nullable|in:tanjungpinang,kijang,bintan_lainnya,luar_daerah',
-            'payment_method' => 'nullable|in:cod,bank_transfer,qris',
+            'shipping_area' => 'required|in:tanjungpinang,kijang,bintan_lainnya,luar_daerah',
+            'payment_method' => 'required|in:cod,bank_transfer,qris',
             'notes' => 'nullable|string',
         ]);
-
-        $buyNow = session('buy_now');
-
-        if ($buyNow) {
-            $product = \App\Models\Product::findOrFail($buyNow['product_id']);
-
-            $virtualCart = new Cart([
-                'product_id' => $product->id,
-                'quantity' => (int) $buyNow['quantity'],
-            ]);
-
-            $virtualCart->setRelation('product', $product);
-            $carts = collect([$virtualCart]);
-        } else {
-            $carts = Cart::with('product')
-                ->where('user_id', Auth::id())
-                ->get();
-        }
-
-        if ($carts->isEmpty()) {
-            return redirect()->route('cart.index')
-                ->with('error', 'Keranjang kosong.');
-        }
 
         $shippingCosts = [
             'tanjungpinang' => 0,
@@ -98,21 +86,16 @@ class OrderController extends Controller
             'luar_daerah' => 30000,
         ];
 
-        $shippingCost = $shippingCosts[
-            $validated['shipping_area'] ?? 'tanjungpinang'
-        ];
+        $shippingCost = $shippingCosts[$validated['shipping_area']];
 
         try {
-            $order = DB::transaction(function () use (
-                $carts,
-                $validated,
-                $shippingCost
-            ) {
-                if (session('buy_now')) {
-                    $buyNow = session('buy_now');
+            $order = DB::transaction(function () use ($validated, $shippingCost) {
+                $buyNow = session('buy_now');
 
-                    $product = \App\Models\Product::lockForUpdate()
-                        ->findOrFail($buyNow['product_id']);
+                if ($buyNow) {
+                    $product = Product::whereKey($buyNow['product_id'])
+                        ->lockForUpdate()
+                        ->firstOrFail();
 
                     $virtualCart = new Cart([
                         'product_id' => $product->id,
@@ -120,41 +103,55 @@ class OrderController extends Controller
                     ]);
 
                     $virtualCart->setRelation('product', $product);
-                    $lockedCarts = collect([$virtualCart]);
+                    $carts = collect([$virtualCart]);
                 } else {
-                    $lockedCarts = Cart::with('product')
-                        ->where('user_id', Auth::id())
+                    $cartRows = Cart::where('user_id', Auth::id())
                         ->lockForUpdate()
                         ->get();
+
+                    if ($cartRows->isEmpty()) {
+                        throw new \RuntimeException('Keranjang kosong.');
+                    }
+
+                    $productIds = $cartRows->pluck('product_id')->unique()->sort()->values();
+
+                    $products = Product::whereIn('id', $productIds)
+                        ->orderBy('id')
+                        ->lockForUpdate()
+                        ->get()
+                        ->keyBy('id');
+
+                    $carts = $cartRows;
+
+                    foreach ($carts as $cart) {
+                        $cart->setRelation('product', $products->get($cart->product_id));
+                    }
                 }
 
-                if ($lockedCarts->isEmpty()) {
+                if ($carts->isEmpty()) {
                     throw new \RuntimeException('Keranjang kosong.');
                 }
 
-                foreach ($lockedCarts as $cart) {
-                    if (! $cart->product || $cart->product->status !== 'active') {
+                foreach ($carts as $cart) {
+                    $product = $cart->product;
+
+                    if (! $product || $product->status !== 'active') {
                         throw new \RuntimeException('Produk tidak tersedia.');
                     }
 
-                    if (
-                        $cart->quantity < 1 ||
-                        $cart->product->stock < $cart->quantity
-                    ) {
+                    if ($cart->quantity < 1 || $product->stock < $cart->quantity) {
                         throw new \RuntimeException(
-                            'Stok '.$cart->product->name.' tidak mencukupi.'
+                            'Stok ' . $product->name . ' tidak mencukupi.'
                         );
                     }
                 }
-
-                $carts = $lockedCarts;
 
                 $subtotal = $carts->sum(
                     fn ($cart) => $cart->product->price * $cart->quantity
                 );
 
                 $order = Order::create([
-                    'order_number' => 'ORD-'.strtoupper(Str::random(8)),
+                    'order_number' => 'ORD-' . strtoupper(Str::random(8)),
                     'user_id' => Auth::id(),
                     'subtotal' => $subtotal,
                     'shipping_cost' => $shippingCost,
@@ -162,7 +159,7 @@ class OrderController extends Controller
                     'shipping_name' => $validated['shipping_name'],
                     'shipping_phone' => $validated['shipping_phone'],
                     'shipping_address' => $validated['shipping_address'],
-                    'payment_method' => $validated['payment_method'] ?? 'cod',
+                    'payment_method' => $validated['payment_method'],
                     'payment_status' => 'unpaid',
                     'status' => 'pending',
                     'notes' => $validated['notes'] ?? null,
@@ -183,7 +180,7 @@ class OrderController extends Controller
                     $cart->product->decrement('stock', $cart->quantity);
                 }
 
-                if (session('buy_now')) {
+                if ($buyNow) {
                     session()->forget('buy_now');
                 } else {
                     Cart::where('user_id', Auth::id())->delete();
@@ -192,7 +189,7 @@ class OrderController extends Controller
                 return $order;
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage());
         }
 
         $req->session()->put('checkout_submitted', true);
@@ -208,43 +205,9 @@ class OrderController extends Controller
             ->with('success', 'Pesanan berhasil dibuat.');
     }
 
-    public function pay($id)
-    {
-        $order = Order::where('user_id', Auth::id())
-            ->findOrFail($id);
-
-        if (
-            $order->payment_method === 'cod' ||
-            $order->payment_status === 'paid'
-        ) {
-            return back()->with(
-                'error',
-                'Order tidak memerlukan pembayaran online.'
-            );
-        }
-
-        Config::$serverKey = config('services.midtrans.server_key');
-        Config::$isProduction = config('services.midtrans.is_production');
-        Config::$isSanitized = true;
-        Config::$is3ds = true;
-
-        $snapToken = Snap::getSnapToken([
-            'transaction_details' => [
-                'order_id' => $order->order_number,
-                'gross_amount' => (int) $order->total,
-            ],
-            'customer_details' => [
-                'first_name' => $order->shipping_name,
-                'phone' => $order->shipping_phone,
-            ],
-        ]);
-
-        return view('orders.pay', compact('order', 'snapToken'));
-    }
-
     public function show($id)
     {
-        $order = Order::with('items.product.umkm')
+        $order = Order::with('items.product.umkm', 'items.umkm')
             ->where('user_id', Auth::id())
             ->findOrFail($id);
 
@@ -266,10 +229,20 @@ class OrderController extends Controller
                     );
                 }
 
+                if (in_array($order->payment_status, ['paid', 'waiting_verification'], true)) {
+                    throw new \RuntimeException(
+                        'Pesanan yang sudah dibayar atau sedang menunggu verifikasi tidak dapat dibatalkan.'
+                    );
+                }
+
                 foreach ($order->items as $item) {
-                    $item->product()
+                    $product = Product::whereKey($item->product_id)
                         ->lockForUpdate()
-                        ->first()?->increment('stock', $item->quantity);
+                        ->first();
+
+                    if ($product) {
+                        $product->increment('stock', $item->quantity);
+                    }
                 }
 
                 $order->items()->update([
@@ -285,11 +258,10 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        $order = Order::findOrFail($id);
+
         Auth::user()->notify(
-            new OrderNotification(
-                Order::findOrFail($id),
-                'Pesanan berhasil dibatalkan.'
-            )
+            new OrderNotification($order, 'Pesanan berhasil dibatalkan.')
         );
 
         return back()->with('success', 'Pesanan berhasil dibatalkan.');
@@ -297,6 +269,10 @@ class OrderController extends Controller
 
     public function uploadPaymentProof(Request $req, $id)
     {
+        $validated = $req->validate([
+            'payment_proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ]);
+
         $order = Order::where('user_id', Auth::id())
             ->findOrFail($id);
 
@@ -307,19 +283,57 @@ class OrderController extends Controller
             );
         }
 
-        $validated = $req->validate([
-            'payment_proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
-        ]);
+        if ($order->status === 'cancelled') {
+            return back()->with('error', 'Pesanan yang dibatalkan tidak dapat dibayar.');
+        }
 
-        $path = $validated['payment_proof']->store(
-            'payment-proofs',
-            'public'
-        );
+        if ($order->payment_status === 'paid') {
+            return back()->with('error', 'Pesanan ini sudah lunas.');
+        }
 
-        $order->update([
-            'payment_proof' => $path,
-            'payment_status' => 'waiting_verification',
-        ]);
+        if ($order->payment_status === 'waiting_verification') {
+            return back()->with(
+                'error',
+                'Bukti pembayaran sedang diperiksa oleh admin.'
+            );
+        }
+
+        $path = $validated['payment_proof']->store('payment-proofs', 'public');
+
+        try {
+            DB::transaction(function () use ($order, $path) {
+                $lockedOrder = Order::whereKey($order->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (
+                    $lockedOrder->status === 'cancelled' ||
+                    $lockedOrder->payment_status === 'paid' ||
+                    $lockedOrder->payment_status === 'waiting_verification'
+                ) {
+                    throw new \RuntimeException(
+                        'Status pesanan berubah. Silakan muat ulang halaman.'
+                    );
+                }
+
+                $oldProof = $lockedOrder->payment_proof;
+
+                $lockedOrder->update([
+                    'payment_proof' => $path,
+                    'payment_status' => 'waiting_verification',
+                ]);
+
+                if ($oldProof) {
+                    Storage::disk('public')->delete($oldProof);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            Storage::disk('public')->delete($path);
+
+            return back()->with('error', $e->getMessage());
+        }
+
+        $order->refresh();
 
         Auth::user()->notify(
             new OrderNotification(

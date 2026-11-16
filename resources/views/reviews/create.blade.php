@@ -4,46 +4,132 @@
 
 @section('content')
 <div class="container py-5">
-  <h2 class="mb-4">Buat Review</h2>
-  
-  <form method="POST" action="{{ route('reviews.store', $order->id) }}">
-    @csrf
-    
-    @foreach($order->items as $item)
-      <div class="card mb-3">
-        <div class="card-body">
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="radio" name="product_id" value="{{ $item->product_id }}" id="product{{ $item->product_id }}" {{ $loop->first ? 'checked' : '' }}>
-            <label class="form-check-label" for="product{{ $item->product_id }}">
-              <h5 class="mb-1">{{ $item->product_name }}</h5>
-              <small class="text-muted">UMKM: {{ $item->umkm->name }}</small>
-            </label>
-          </div>
-          
-          <div id="review-{{ $item->product_id }}" class="review-section">
-            <div class="mb-3">
-              <label class="form-label">Rating</label>
-              <div class="d-flex gap-2">
-                @for($i = 5; $i >= 1; $i--)
-                  <label class="cursor-pointer">
-                    <input type="radio" name="rating" value="{{ $i }}" {{ $i === 5 ? 'checked' : '' }} required> 
-                    <i class="fas fa-star text-warning" style="font-size: 1.5rem;"></i>
-                  </label>
-                @endfor
-              </div>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h2 class="mb-2">Buat Review</h2>
+                    <p class="text-muted mb-4">
+                        Berikan penilaian dan komentar untuk produk yang sudah kamu beli.
+                    </p>
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <strong>Periksa kembali data yang kamu masukkan:</strong>
+                            <ul class="mb-0 mt-2">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('reviews.store', $order->id) }}">
+                        @csrf
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                Pilih Produk yang Ingin Diulas
+                            </label>
+
+                            @foreach ($order->items as $item)
+                                <div class="card mb-2">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input
+                                                class="form-check-input"
+                                                type="radio"
+                                                name="product_id"
+                                                id="product{{ $item->product_id }}"
+                                                value="{{ $item->product_id }}"
+                                                {{ old('product_id', $loop->first ? $item->product_id : '') == $item->product_id ? 'checked' : '' }}
+                                                required
+                                            >
+
+                                            <label
+                                                class="form-check-label"
+                                                for="product{{ $item->product_id }}"
+                                            >
+                                                <strong>
+                                                    {{ $item->product_name ?? $item->product?->name ?? 'Produk' }}
+                                                </strong>
+
+                                                <br>
+
+                                                <small class="text-muted">
+                                                    Jumlah: {{ $item->quantity }}
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                Rating Produk
+                            </label>
+
+                            <div class="d-flex gap-3 align-items-center">
+                                @for ($i = 5; $i >= 1; $i--)
+                                    <label class="text-center" style="cursor: pointer;">
+                                        <input
+                                            type="radio"
+                                            name="rating"
+                                            value="{{ $i }}"
+                                            {{ old('rating', 5) == $i ? 'checked' : '' }}
+                                            required
+                                        >
+
+                                        <span class="text-warning">
+                                            {{ $i }} <i class="fas fa-star"></i>
+                                        </span>
+                                    </label>
+                                @endfor
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="comment" class="form-label fw-bold">
+                                Komentar
+                            </label>
+
+                            <textarea
+                                name="comment"
+                                id="comment"
+                                class="form-control"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="Ceritakan pengalaman kamu menggunakan produk ini..."
+                            >{{ old('comment') }}</textarea>
+
+                            <small class="text-muted">
+                                Maksimal 1.000 karakter.
+                            </small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i>
+                                Kirim Review
+                            </button>
+
+                            <a
+                                href="{{ route('orders.show', $order->id) }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Batal
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
             </div>
-            
-            <div class="mb-3">
-              <label class="form-label">Komentar</label>
-              <textarea name="comment" class="form-control" rows="3" placeholder="Tulis ulasan produk..."></textarea>
-            </div>
-          </div>
+
         </div>
-      </div>
-    @endforeach
-    
-    <button type="submit" class="btn btn-primary">Kirim Review</button>
-    <a href="{{ route('orders.show', $order->id) }}" class="btn btn-outline-secondary">Batal</a>
-  </form>
+    </div>
 </div>
 @endsection
