@@ -340,7 +340,10 @@
     <div class="destinasi-grid">
       @forelse($featured_tourisms->take(4) as $tourism)
         <a href="{{ route('tourisms.detail', $tourism->slug) }}" class="destinasi-card">
-          <img src="{{ $tourism->image ?? 'https://via.placeholder.com/400x200?text=Wisata' }}" alt="{{ $tourism->name }}">
+          <img
+              src="{{ $tourism->image ? asset('storage/' . $tourism->image) : 'https://via.placeholder.com/400x200?text=Wisata' }}"
+              alt="{{ $tourism->name }}"
+          >
           <div class="dest-label">{{ $tourism->name }}</div>
         </a>
       @empty
@@ -361,8 +364,11 @@
       @foreach($featured_cultures as $culture)
         <div class="col-md-4 col-sm-6">
           <div class="home-card">
-            <img src="{{ $culture->image ?? 'https://via.placeholder.com/400x200?text=Budaya' }}" class="card-img-top" alt="{{ $culture->name }}">
-            <div class="card-body">
+            <img
+                  src="{{ $culture->image ? asset('storage/' . $culture->image) : 'https://via.placeholder.com/400x200?text=Budaya' }}"
+                  class="card-img-top"
+                  alt="{{ $culture->name }}"
+              >
               <h5 class="card-title">{{ $culture->name }}</h5>
               <p class="card-text">{{ Str::limit($culture->short_description, 100) }}</p>
               <a href="{{ route('cultures.detail', $culture->slug) }}" class="btn-lihat">Lihat Detail</a>
@@ -385,7 +391,11 @@
       @foreach($featured_events as $event)
         <div class="col-md-4 col-sm-6">
           <div class="home-card">
-            <img src="{{ $event->image ?? 'https://via.placeholder.com/400x200?text=Event' }}" class="card-img-top" alt="{{ $event->name }}">
+            <img
+                src="{{ $event->image ? asset('storage/' . $event->image) : 'https://via.placeholder.com/400x200?text=Event' }}"
+                class="card-img-top"
+                alt="{{ $event->name }}"
+            >
             <div class="card-body">
               <h5 class="card-title">{{ $event->name }}</h5>
               <p class="card-text"><i class="fas fa-calendar me-1"></i>{{ $event->start_date->format('d M Y') }}</p>
@@ -409,7 +419,11 @@
       @foreach($featured_products as $product)
         <div class="col-md-4 col-sm-6">
           <div class="home-card">
-            <img src="{{ $product->image ?? 'https://via.placeholder.com/400x200?text=Produk' }}" class="card-img-top" alt="{{ $product->name }}">
+            <img
+                src="{{ $product->image ? asset('storage/' . $product->image) : 'https://via.placeholder.com/400x200?text=Produk' }}"
+                class="card-img-top"
+                alt="{{ $product->name }}"
+            >
             <div class="card-body">
               <h5 class="card-title">{{ $product->name }}</h5>
               <p class="price-gold mb-1">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
@@ -438,7 +452,12 @@
           <div class="home-card">
             <div class="row g-0">
               <div class="col-4">
-                <img src="{{ $umkm->logo ?? 'https://via.placeholder.com/150x150?text=UMKM' }}" class="img-fluid w-100 h-100" alt="{{ $umkm->name }}" style="object-fit:cover;border-radius:14px 0 0 14px;min-height:150px;">
+                <img
+                    src="{{ $umkm->logo ? asset('storage/' . $umkm->logo) : 'https://via.placeholder.com/150x150?text=UMKM' }}"
+                    class="img-fluid w-100 h-100"
+                    alt="{{ $umkm->name }}"
+                    style="object-fit:cover;border-radius:14px 0 0 14px;min-height:150px;"
+                >
               </div>
               <div class="col-8">
                 <div class="card-body">

@@ -250,10 +250,10 @@
                data-category="{{ strtolower($culture->category->name ?? 'semua') }}">
             <div class="culture-card">
               <img
-                src="{{ $culture->image ?? 'https://via.placeholder.com/600x220?text=Budaya' }}"
-                class="culture-card-img"
-                alt="{{ $culture->name }}"
-              >
+                    src="{{ $culture->image ? asset('storage/' . $culture->image) : 'https://via.placeholder.com/600x220?text=Budaya' }}"
+                    class="culture-card-img"
+                    alt="{{ $culture->name }}"
+                >
               <div class="culture-card-body">
                 @if($culture->category)
                   <span class="culture-card-category">{{ $culture->category->name }}</span>
