@@ -4,13 +4,20 @@
 
 @section('admin_content')
 <div class="page-header-box">
-  <div>
-    <h1 class="page-header-title">Kelola Event &amp; Festival</h1>
-    <p class="text-muted mb-0">Jadwal festival budaya, bazar, pameran UMKM, dan workshop</p>
-  </div>
-  <a href="{{ route('admin.events.create') }}" class="btn-create-item">
-    <i class="fas fa-plus"></i> Tambah Event Baru
-  </a>
+    <div>
+        <h1 class="page-header-title">Kelola Event &amp; Festival</h1>
+        <p class="text-muted mb-0">Jadwal festival budaya, bazar, pameran UMKM, dan workshop</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{{ route('admin.event-registrations') }}" class="btn btn-success">
+            <i class="fas fa-users"></i> Lihat Peserta
+        </a>
+
+        <a href="{{ route('admin.events.create') }}" class="btn-create-item">
+            <i class="fas fa-plus"></i> Tambah Event Baru
+        </a>
+    </div>
 </div>
 
 <div class="admin-table-card">

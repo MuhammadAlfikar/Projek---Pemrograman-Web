@@ -37,9 +37,6 @@ Route::get('/tourisms/{slug}', [HomeController::class, 'tourismDetail'])
 Route::get('/events', [HomeController::class, 'events'])
     ->name('events');
 
-Route::get('/events/{slug}', [HomeController::class, 'eventDetail'])
-    ->name('events.detail');
-
 Route::get('/marketplace', [HomeController::class, 'marketplace'])
     ->name('marketplace');
 
@@ -84,6 +81,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
@@ -117,6 +115,13 @@ Route::middleware('auth')->group(function () {
 });
 
 
+// ==============================
+// DETAIL EVENT PUBLIK
+// Letakkan setelah route registrations
+// ==============================
+
+Route::get('/events/{slug}', [HomeController::class, 'eventDetail'])
+    ->name('events.detail');
 
 
 // ==============================
@@ -181,8 +186,6 @@ Route::middleware(['auth', 'role:buyer'])->group(function () {
 });
 
 
-
-
 // ==============================
 // ROUTE SELLER / UMKM
 // ==============================
@@ -198,11 +201,9 @@ Route::middleware(['auth', 'role:seller'])
         Route::post('/setup', [UmkmController::class, 'storeSetup'])
             ->name('umkm.setup.store');
 
-
         // Dashboard
         Route::get('/dashboard', [UmkmController::class, 'dashboard'])
             ->name('umkm.dashboard');
-
 
         // Produk
         Route::get('/products', [UmkmController::class, 'products'])
@@ -222,7 +223,6 @@ Route::middleware(['auth', 'role:seller'])
 
         Route::delete('/products/{id}', [UmkmController::class, 'productDestroy'])
             ->name('umkm.products.destroy');
-
 
         // Pesanan
         Route::get('/orders', [UmkmController::class, 'orders'])
@@ -245,7 +245,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/dashboard', [AdminController::class, 'dashboard'])
             ->name('admin.dashboard');
 
-
         // UMKM
         Route::get('/umkms', [AdminController::class, 'umkms'])
             ->name('admin.umkms');
@@ -256,11 +255,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/umkms/{id}/reject', [AdminController::class, 'umkmReject'])
             ->name('admin.umkm.reject');
 
-
         // Pengguna
         Route::get('/users', [AdminController::class, 'users'])
             ->name('admin.users');
-
 
         // Pesanan
         Route::get('/orders', [AdminController::class, 'orders'])
@@ -278,11 +275,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/orders/{id}/confirm-cod', [AdminController::class, 'confirmCodPayment'])
             ->name('admin.order.confirm-cod');
 
-
         // Ulasan
         Route::get('/reviews', [AdminController::class, 'reviews'])
             ->name('admin.reviews');
-
 
         // CRUD Budaya
         Route::get('/cultures', [AdminController::class, 'cultures'])
@@ -303,7 +298,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::delete('/cultures/{id}', [AdminController::class, 'cultureDestroy'])
             ->name('admin.cultures.destroy');
 
-
         // CRUD Wisata
         Route::get('/tourisms', [AdminController::class, 'tourisms'])
             ->name('admin.tourisms');
@@ -323,10 +317,16 @@ Route::middleware(['auth', 'role:admin'])
         Route::delete('/tourisms/{id}', [AdminController::class, 'tourismDestroy'])
             ->name('admin.tourisms.destroy');
 
-
         // CRUD Event
         Route::get('/events', [AdminController::class, 'events'])
             ->name('admin.events');
+
+        // Daftar Peserta Event
+        Route::get('/event-registrations', [AdminController::class, 'eventRegistrations'])
+            ->name('admin.event-registrations');
+
+        Route::put('/event-registrations/{id}', [AdminController::class, 'eventRegistrationUpdate'])
+            ->name('admin.event-registrations.update');
 
         Route::get('/events/create', [AdminController::class, 'eventCreate'])
             ->name('admin.events.create');

@@ -173,7 +173,7 @@
         {{-- GAMBAR UTAMA --}}
         <div class="detail-hero-wrap">
           <img
-            src="{{ $event->image ?? 'https://via.placeholder.com/900x500?text=Event' }}"
+            src="{{ $event->image ? asset('storage/' . $event->image) : 'https://via.placeholder.com/900x500?text=Event' }}"
             class="detail-hero-img"
             alt="{{ $event->name }}"
           >

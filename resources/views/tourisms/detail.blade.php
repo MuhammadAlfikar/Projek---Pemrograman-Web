@@ -153,10 +153,11 @@
         {{-- GAMBAR UTAMA --}}
         <div class="detail-hero-wrap">
           <img
-            src="{{ $tourism->image ?? 'https://via.placeholder.com/900x500?text=Wisata' }}"
+            src="{{ asset('storage/' . $tourism->image) }}"
             class="detail-hero-img"
             alt="{{ $tourism->name }}"
-          >
+            onerror="this.onerror=null; this.src='https://placehold.co/900x500?text=Wisata';"
+        >
         </div>
 
         <h1 class="detail-title">{{ $tourism->name }}</h1>

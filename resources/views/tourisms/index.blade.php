@@ -237,9 +237,10 @@
                data-desc="{{ strtolower($tourism->short_description ?? '') }}">
             <div class="tourism-card">
               <img
-                src="{{ $tourism->image ?? 'https://via.placeholder.com/600x220?text=Wisata' }}"
-                class="tourism-card-img"
-                alt="{{ $tourism->name }}"
+                  src="{{ asset('storage/' . $tourism->image) }}"
+                  class="tourism-card-img"
+                  alt="{{ $tourism->name }}"
+                  onerror="this.onerror=null; this.src='https://placehold.co/600x220?text=Wisata';"
               >
               <div class="tourism-card-body">
                 <div class="tourism-card-title">{{ $tourism->name }}</div>

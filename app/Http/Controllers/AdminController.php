@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Culture;
 use App\Models\EventModel;
+use App\Models\EventRegistration;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
@@ -557,5 +558,29 @@ class AdminController extends Controller
         EventModel::findOrFail($id)->delete();
 
         return back()->with('success', 'Event berhasil dihapus.');
+    }
+    
+    public function eventRegistrations()
+    {
+        $registrations = EventRegistration::with('event', 'user')
+            ->latest()
+            ->paginate(10);
+
+        return view('admin.event-registrations', compact('registrations'));
+    }
+
+    public function eventRegistrationUpdate(Request $req, $id)
+    {
+        $validated = $req->validate([
+            'status' => 'required|in:pending,approved,rejected',
+        ]);
+
+        $registration = EventRegistration::findOrFail($id);
+
+        $registration->update([
+            'status' => $validated['status'],
+        ]);
+
+        return back()->with('success', 'Status pendaftaran berhasil diperbarui.');
     }
 }

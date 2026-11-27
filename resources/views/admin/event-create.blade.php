@@ -73,8 +73,18 @@
           <input type="file" name="image" class="form-control" accept="image/*">
         </div>
         <div class="mb-3 form-check">
-          <input type="checkbox" name="is_registration_open" class="form-check-input" id="is_registration_open">
-          <label class="form-check-label" for="is_registration_open">Buka Pendaftaran</label>
+            <input type="hidden" name="is_registration_open" value="0">
+            <input
+              type="checkbox"
+              name="is_registration_open"
+              class="form-check-input"
+              id="is_registration_open"
+              value="1"
+              {{ old('is_registration_open') == '1' ? 'checked' : '' }}
+            >
+            <label class="form-check-label" for="is_registration_open">
+              Buka Pendaftaran
+            </label>
         </div>
         <button type="submit" class="btn btn-primary">Simpan</button>
         <a href="{{ route('admin.events') }}" class="btn btn-secondary">Batal</a>
