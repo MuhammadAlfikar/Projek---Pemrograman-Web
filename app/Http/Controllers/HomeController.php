@@ -186,7 +186,13 @@ class HomeController extends Controller
         return view('map.index', [
             'cultures' => Culture::whereNotNull('latitude')->get(),
             'tourisms' => Tourism::whereNotNull('latitude')->get(),
-            'umkms' => Umkm::where('status','approved')->whereNotNull('latitude')->get(),
+            'umkms' => Umkm::where('status', 'approved')
+                ->whereNotNull('latitude')
+                ->whereNotNull('longitude')
+                ->get(),
+            'events' => EventModel::whereNotNull('latitude')
+                ->whereNotNull('longitude')
+                ->get(),
         ]);
     }
 }

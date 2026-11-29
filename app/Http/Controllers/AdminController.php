@@ -330,7 +330,7 @@ class AdminController extends Controller
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'is_featured' => 'nullable|boolean',
+            'is_featured' => 'sometimes|boolean',
         ]);
 
         if ($req->hasFile('image')) {

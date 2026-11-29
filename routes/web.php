@@ -204,6 +204,13 @@ Route::middleware(['auth', 'role:seller'])
         // Dashboard
         Route::get('/dashboard', [UmkmController::class, 'dashboard'])
             ->name('umkm.dashboard');
+        
+        // Lokasi Toko
+        Route::get('/location/edit', [UmkmController::class, 'editLocation'])
+            ->name('umkm.location.edit');
+
+        Route::put('/location', [UmkmController::class, 'updateLocation'])
+            ->name('umkm.location.update');
 
         // Produk
         Route::get('/products', [UmkmController::class, 'products'])

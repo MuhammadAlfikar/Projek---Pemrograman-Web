@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Umkm;
+use App\Notifications\OrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,28 @@ class UmkmController extends Controller
         return Umkm::where('user_id', Auth::id())
             ->where('status', 'approved')
             ->firstOrFail();
+    }
+
+    public function editLocation()
+    {
+        $umkm = $this->getApprovedUmkm();
+
+        return view('umkm.location-edit', compact('umkm'));
+    }
+
+    public function updateLocation(Request $req)
+    {
+        $umkm = $this->getApprovedUmkm();
+
+        $validated = $req->validate([
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
+
+        $umkm->update($validated);
+
+        return redirect()->route('umkm.dashboard')
+            ->with('success', 'Lokasi toko berhasil diperbarui.');
     }
 
     public function dashboard()
@@ -241,7 +264,14 @@ class UmkmController extends Controller
             'status' => 'required|in:pending,processing,completed,cancelled',
         ]);
 
-        DB::transaction(function () use ($orderItem, $umkm, $validated) {
+        $notificationData = null;
+
+        DB::transaction(function () use (
+            $orderItem,
+            $umkm,
+            $validated,
+            &$notificationData
+        ) {
             $item = OrderItem::where('umkm_id', $umkm->id)
                 ->lockForUpdate()
                 ->findOrFail($orderItem->id);
@@ -256,6 +286,8 @@ class UmkmController extends Controller
             if ($item->status === 'cancelled') {
                 abort(403, 'Item pesanan sudah dibatalkan.');
             }
+
+            $oldStatus = $item->status;
 
             $item->update([
                 'status' => $validated['status'],
@@ -278,12 +310,30 @@ class UmkmController extends Controller
             $order->update([
                 'status' => $mainStatus,
             ]);
+
+            if ($oldStatus !== $validated['status']
+                && in_array($mainStatus, ['processing', 'completed'], true)) {
+
+                $notificationData = [
+                    'order' => $order,
+                    'status' => $mainStatus,
+                ];
+            }
         });
+
+        if ($notificationData) {
+            $message = $notificationData['status'] === 'processing'
+                ? 'Pesanan Anda sedang diproses oleh penjual.'
+                : 'Pesanan Anda telah selesai.';
+
+            $notificationData['order']->user->notify(
+                new OrderNotification($notificationData['order'], $message)
+            );
+        }
 
         return back()->with(
             'success',
             'Status item pesanan berhasil diperbarui.'
         );
     }
-
 }

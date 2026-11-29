@@ -294,6 +294,11 @@
         </a>
       </li>
       <li class="sidebar-item">
+        <a href="{{ route('umkm.location.edit') }}" class="sidebar-link">
+          <i class="fas fa-map-marker-alt"></i> Lokasi Toko
+        </a>
+      </li>
+      <li class="sidebar-item">
         <a href="{{ route('home') }}" class="sidebar-link">
           <i class="fas fa-globe"></i> Halaman Publik
         </a>

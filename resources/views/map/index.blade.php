@@ -308,6 +308,7 @@
   const cultures = @json($cultures ?? []);
   const tourisms = @json($tourisms ?? []);
   const umkms = @json($umkms ?? []);
+  const events = @json($events ?? []);
 
   // Simpan instance marker berdasarkan kategori
   const markers = {
@@ -325,7 +326,7 @@
         icon: createCustomIcon('#D9531E', 'fa-landmark')
       }).bindPopup(`
         <div class="popup-body">
-          ${c.image ? `<img src="${c.image}" alt="${c.name}">` : ''}
+          ${c.image ? `<img src="{{ asset('storage') }}/${c.image}" alt="${c.name}">` : ''}
           <span class="popup-cat budaya">Budaya</span>
           <div class="popup-title">${c.name}</div>
           <small class="text-muted d-block mb-2"><i class="fas fa-map-marker-alt me-1"></i>${c.location || 'Tanjungpinang'}</small>
@@ -385,6 +386,37 @@
     }
   });
 
+    // 4. EVENT (Biru: #2670E8)
+  events.forEach(e => {
+    if (e.latitude != null && e.longitude != null) {
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${e.latitude},${e.longitude}`;
+
+      const m = L.marker([e.latitude, e.longitude], {
+        icon: createCustomIcon('#2670E8', 'fa-calendar-days')
+      }).bindPopup(`
+        <div class="popup-body">
+          ${e.image ? `<img src="{{ asset('storage') }}/${e.image}" alt="${e.name}">` : ''}
+          <span class="popup-cat event">Event</span>
+          <div class="popup-title">${e.name}</div>
+          <small class="text-muted d-block mb-2">
+            <i class="fas fa-map-marker-alt me-1"></i>
+            ${e.location || 'Tanjungpinang'}
+          </small>
+          <div class="d-grid gap-1 mt-2">
+            <a href="${gmapsUrl}" target="_blank"
+               class="btn btn-sm text-white"
+               style="background:#2670E8;">
+              <i class="fas fa-directions me-1"></i> Petunjuk Arah
+            </a>
+          </div>
+        </div>
+      `);
+
+      clusterGroup.addLayer(m);
+      markers.event.push(m);
+    }
+  });
+  
   // Fit bounds awal berdasarkan seluruh lokasi wisata
   const allCoords = [];
 

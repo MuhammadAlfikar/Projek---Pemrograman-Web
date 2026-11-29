@@ -9,6 +9,22 @@
       <h4 class="mb-0">Edit: {{ $event->name }}</h4>
     </div>
     <div class="card-body">
+        @if ($errors->any())
+          <div class="alert alert-danger">
+              <strong>Data gagal diperbarui:</strong>
+              <ul class="mb-0">
+                  @foreach ($errors->all() as $error)
+                      <li>{{ $error }}</li>
+                  @endforeach
+              </ul>
+          </div>
+      @endif
+
+      @if (session('success'))
+          <div class="alert alert-success">
+              {{ session('success') }}
+          </div>
+      @endif
       <form method="POST" action="{{ route('admin.events.update', $event->id) }}" enctype="multipart/form-data">
         @csrf @method('PUT')
         <div class="mb-3">
@@ -63,11 +79,37 @@
           </div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Gambar</label>
-          <input type="file" name="image" class="form-control" accept="image/*">
+            <label class="form-label">Gambar Event</label>
+
+            @if ($event->image)
+                <div class="mb-2">
+                    <img
+                        src="{{ asset('storage/' . $event->image) }}"
+                        alt="{{ $event->name }}"
+                        style="width: 200px; height: 130px; object-fit: cover; border-radius: 8px;"
+                    >
+                </div>
+                <small class="text-muted d-block mb-2">
+                    Gambar saat ini. Kosongkan pilihan file jika tidak ingin menggantinya.
+                </small>
+            @endif
+
+            <input
+                type="file"
+                name="image"
+                class="form-control"
+                accept="image/*"
+            >
         </div>
         <div class="mb-3 form-check">
-          <input type="checkbox" name="is_registration_open" class="form-check-input" id="is_registration_open" {{ $event->is_registration_open ? 'checked' : '' }}>
+          <input
+              type="checkbox"
+              name="is_registration_open"
+              value="1"
+              class="form-check-input"
+              id="is_registration_open"
+              {{ $event->is_registration_open ? 'checked' : '' }}
+          >
           <label class="form-check-label" for="is_registration_open">Buka Pendaftaran</label>
         </div>
         <button type="submit" class="btn btn-primary">Update</button>
