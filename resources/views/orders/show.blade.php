@@ -471,11 +471,10 @@
                     {{-- LIHAT BUKTI PEMBAYARAN --}}
                     @if($order->payment_proof)
                         <a
-                            href="{{ asset('storage/' . $order->payment_proof) }}"
-                            target="_blank"
+                            href="{{ route('orders.payment-proof', $order->id) }}"
                             class="btn btn-outline-success w-100 mb-3"
                         >
-                            Lihat Bukti Pembayaran
+                            Unduh Bukti Pembayaran
                         </a>
                     @endif
 

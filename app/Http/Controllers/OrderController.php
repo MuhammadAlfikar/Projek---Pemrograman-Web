@@ -214,6 +214,29 @@ class OrderController extends Controller
         return view('orders.show', compact('order'));
     }
 
+    public function downloadPaymentProof($id)
+    {
+        $order = Order::where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        if (! $order->payment_proof) {
+            abort(404, 'Bukti pembayaran tidak ditemukan.');
+        }
+
+        $disk = str_starts_with(
+            $order->payment_proof,
+            'payment-proofs-private/'
+        ) ? 'local' : 'public';
+
+        if (! Storage::disk($disk)->exists($order->payment_proof)) {
+            abort(404, 'File bukti pembayaran tidak ditemukan.');
+        }
+
+        return Storage::disk($disk)->download(
+            $order->payment_proof
+        );
+    }
+    
     public function cancel($id)
     {
         try {
@@ -298,7 +321,7 @@ class OrderController extends Controller
             );
         }
 
-        $path = $validated['payment_proof']->store('payment-proofs', 'public');
+        $path = $validated['payment_proof']->store('payment-proofs-private', 'local');
 
         try {
             DB::transaction(function () use ($order, $path) {
@@ -324,13 +347,17 @@ class OrderController extends Controller
                 ]);
 
                 if ($oldProof) {
-                    Storage::disk('public')->delete($oldProof);
+                    $oldDisk = str_starts_with($oldProof, 'payment-proofs-private/')
+                        ? 'local'
+                        : 'public';
+
+                    Storage::disk($oldDisk)->delete($oldProof);
                 }
             });
-        } catch (\RuntimeException $e) {
-            Storage::disk('public')->delete($path);
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($path);
 
-            return back()->with('error', $e->getMessage());
+            throw $e;
         }
 
         $order->refresh();

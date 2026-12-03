@@ -165,6 +165,9 @@ Route::middleware(['auth', 'role:buyer'])->group(function () {
 
     Route::get('/orders/{id}', [OrderController::class, 'show'])
         ->name('orders.show');
+    
+    Route::get('/orders/{id}/payment-proof', [OrderController::class, 'downloadPaymentProof'])
+        ->name('orders.payment-proof');
 
     Route::get('/orders/{id}/status', [OrderController::class, 'orderStatus'])
         ->name('orders.status');
@@ -272,6 +275,9 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::get('/orders/{id}', [AdminController::class, 'orderShow'])
             ->name('admin.order.show');
+        
+        Route::get('/orders/{id}/payment-proof', [AdminController::class, 'downloadPaymentProof'])
+            ->name('admin.order.payment-proof');
 
         Route::put('/orders/{id}/status', [AdminController::class, 'orderStatusUpdate'])
             ->name('admin.order.status');

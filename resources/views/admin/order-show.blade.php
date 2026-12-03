@@ -123,11 +123,9 @@
                     Pembeli sudah mengunggah bukti pembayaran.
                 </div>
 
-                <a href="{{ asset('storage/' . $order->payment_proof) }}"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="btn btn-outline-primary w-100 mb-3">
-                    Buka Bukti Pembayaran
+                <a href="{{ route('admin.order.payment-proof', $order->id) }}"
+                    class="btn btn-outline-primary w-100 mb-3">
+                    Unduh Bukti Pembayaran
                 </a>
             @else
                 <div class="alert alert-warning">

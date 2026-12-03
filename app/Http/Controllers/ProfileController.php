@@ -41,7 +41,7 @@ class ProfileController extends Controller
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
-            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         if ($req->hasFile('profile_photo')) {
@@ -63,7 +63,10 @@ class ProfileController extends Controller
         $user = Auth::user();
         $validated = $req->validate([
             'current_password' => 'required',
-            'new_password' => 'required|min:6|confirmed',
+            'new_password' => 'required|min:8|confirmed',
+        ], [
+            'new_password.min' => 'Password minimal harus 8 karakter.',
+            'new_password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         if (! Hash::check($validated['current_password'], $user->password)) {

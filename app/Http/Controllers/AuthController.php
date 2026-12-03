@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -62,7 +64,7 @@ class AuthController extends Controller
         $validated = $req->validate([
             'username' => 'required|string|max:100|unique:users,name',
             'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|min:8|confirmed',
             'role' => 'nullable|in:buyer,seller',
         ], [
             'username.required' => 'Username wajib diisi.',
@@ -70,7 +72,7 @@ class AuthController extends Controller
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar.',
             'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal harus 6 karakter.',
+            'password.min' => 'Password minimal harus 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
@@ -88,6 +90,18 @@ class AuthController extends Controller
 
     public function login(Request $req)
     {
+        $throttleKey = Str::transliterate(
+            Str::lower($req->input('identifier')).'|'.$req->ip()
+        );
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()
+                ->with('error', "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.")
+                ->withInput($req->only('identifier'));
+        }
+
         $validated = $req->validate([
             'identifier' => 'required|string',
             'password' => 'required|string',
@@ -102,13 +116,21 @@ class AuthController extends Controller
             'password' => $validated['password'],
         ];
 
+        
         if (Auth::attempt($credentials, $req->boolean('remember'))) {
+            RateLimiter::clear($throttleKey);
+
             $req->session()->regenerate();
 
-            return redirect()->intended($this->homeFor(Auth::user()))->with('success', 'Login berhasil');
+            return redirect()->intended($this->homeFor(Auth::user()))
+                ->with('success', 'Login berhasil');
         }
 
-        return back()->with('error', 'Email/username atau password salah')->withInput($req->only('identifier'));
+        RateLimiter::hit($throttleKey, 60);
+
+        return back()
+            ->with('error', 'Email/username atau password salah')
+            ->withInput($req->only('identifier'));
     }
 
     public function logout(Request $req)

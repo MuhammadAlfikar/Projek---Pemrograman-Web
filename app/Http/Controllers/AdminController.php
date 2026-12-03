@@ -99,6 +99,28 @@ class AdminController extends Controller
         return view('admin.order-show', compact('order'));
     }
 
+    public function downloadPaymentProof($id)
+    {
+        $order = Order::findOrFail($id);
+
+        if (! $order->payment_proof) {
+            abort(404, 'Bukti pembayaran tidak ditemukan.');
+        }
+
+        $disk = str_starts_with(
+            $order->payment_proof,
+            'payment-proofs-private/'
+        ) ? 'local' : 'public';
+
+        if (! Storage::disk($disk)->exists($order->payment_proof)) {
+            abort(404, 'File bukti pembayaran tidak ditemukan.');
+        }
+
+        return Storage::disk($disk)->download(
+            $order->payment_proof
+        );
+    }
+
     public function reviews()
     {
         $reviews = Review::with(['user', 'product'])->latest()->paginate(15);
@@ -329,7 +351,7 @@ class AdminController extends Controller
             'location' => 'required|string',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'is_featured' => 'sometimes|boolean',
         ]);
 
@@ -364,7 +386,7 @@ class AdminController extends Controller
             'location' => 'required|string',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'is_featured' => 'nullable|boolean',
         ]);
 
@@ -413,7 +435,7 @@ class AdminController extends Controller
             'location' => 'required|string',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'open_time' => 'nullable|date_format:H:i',
             'close_time' => 'nullable|date_format:H:i',
             'ticket_price' => 'nullable|numeric|min:0',
@@ -450,7 +472,7 @@ class AdminController extends Controller
             'location' => 'required|string',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'open_time' => 'nullable|date_format:H:i',
             'close_time' => 'nullable|date_format:H:i',
             'ticket_price' => 'nullable|numeric|min:0',
@@ -495,7 +517,7 @@ class AdminController extends Controller
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:events,slug',
             'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'location' => 'required|string',
@@ -530,7 +552,7 @@ class AdminController extends Controller
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:events,slug,'.$id,
             'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'location' => 'required|string',
