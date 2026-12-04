@@ -11,6 +11,21 @@
     <div class="card-body">
       <form method="POST" action="{{ route('admin.cultures.update', $culture->id) }}" enctype="multipart/form-data">
         @csrf @method('PUT')
+        @if ($errors->any())
+        <div class="alert alert-danger">
+            <strong>Data gagal disimpan:</strong>
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
         
         <div class="mb-3">
           <label class="form-label">Nama <span class="text-danger">*</span></label>
@@ -85,11 +100,13 @@
         </div>
 
         <div class="mb-3 form-check">
-          <input type="checkbox" name="is_featured" class="form-check-input" id="is_featured" {{ old('is_featured', $culture->is_featured) ? 'checked' : '' }}>
+          <input type="checkbox" name="is_featured" value="1" class="form-check-input" id="is_featured" {{ old('is_featured', $culture->is_featured) ? 'checked' : '' }}>
           <label class="form-check-label" for="is_featured">Tampilkan di Beranda (Featured)</label>
         </div>
 
-        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="submit" class="btn btn-primary">
+            Update Budaya
+        </button>
         <a href="{{ route('admin.cultures') }}" class="btn btn-secondary">Batal</a>
       </form>
     </div>

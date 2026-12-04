@@ -4,6 +4,8 @@
 
 @section('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <style>
   .map-page { background: #FFF7E2; min-height: 85vh; padding-bottom: 60px; }
 
@@ -257,6 +259,7 @@
 
 @section('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
   // Inisialisasi Peta (Tanjungpinang)
   const map = L.map('map').setView([0.9174, 104.4501], 13);
@@ -264,6 +267,14 @@
     attribution: '&copy; OpenStreetMap'
   }).addTo(map);
 
+  // Wadah untuk mengelompokkan marker
+  const clusterGroup = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    spiderfyOnMaxZoom: true,
+    maxClusterRadius: 50
+  });
+
+  map.addLayer(clusterGroup);
   let userMarker = null;
 
   function getUserLocation() {
@@ -297,6 +308,7 @@
   const cultures = @json($cultures ?? []);
   const tourisms = @json($tourisms ?? []);
   const umkms = @json($umkms ?? []);
+  const events = @json($events ?? []);
 
   // Simpan instance marker berdasarkan kategori
   const markers = {
@@ -314,7 +326,7 @@
         icon: createCustomIcon('#D9531E', 'fa-landmark')
       }).bindPopup(`
         <div class="popup-body">
-          ${c.image ? `<img src="${c.image}" alt="${c.name}">` : ''}
+          ${c.image ? `<img src="{{ asset('storage') }}/${c.image}" alt="${c.name}">` : ''}
           <span class="popup-cat budaya">Budaya</span>
           <div class="popup-title">${c.name}</div>
           <small class="text-muted d-block mb-2"><i class="fas fa-map-marker-alt me-1"></i>${c.location || 'Tanjungpinang'}</small>
@@ -324,7 +336,7 @@
           </div>
         </div>
       `);
-      m.addTo(map);
+      clusterGroup.addLayer(m);
       markers.budaya.push(m);
     }
   });
@@ -337,7 +349,7 @@
         icon: createCustomIcon('#105746', 'fa-mountain-sun')
       }).bindPopup(`
         <div class="popup-body">
-          ${t.image ? `<img src="${t.image}" alt="${t.name}">` : ''}
+          ${t.image ? `<img src="{{ asset('storage') }}/${t.image}" alt="${t.name}">` : ''}
           <span class="popup-cat wisata">Wisata</span>
           <div class="popup-title">${t.name}</div>
           <small class="text-muted d-block mb-2"><i class="fas fa-map-marker-alt me-1"></i>${t.location || 'Tanjungpinang'}</small>
@@ -347,7 +359,7 @@
           </div>
         </div>
       `);
-      m.addTo(map);
+      clusterGroup.addLayer(m);
       markers.wisata.push(m);
     }
   });
@@ -369,21 +381,57 @@
           </div>
         </div>
       `);
-      m.addTo(map);
+      clusterGroup.addLayer(m);
       markers.umkm.push(m);
     }
   });
 
-  // Fit bounds awal jika ada marker
-  const allCoords = [];
-  [...cultures, ...tourisms, ...umkms].forEach(p => {
-    if(p.latitude && p.longitude) allCoords.push([p.latitude, p.longitude]);
+    // 4. EVENT (Biru: #2670E8)
+  events.forEach(e => {
+    if (e.latitude != null && e.longitude != null) {
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${e.latitude},${e.longitude}`;
+
+      const m = L.marker([e.latitude, e.longitude], {
+        icon: createCustomIcon('#2670E8', 'fa-calendar-days')
+      }).bindPopup(`
+        <div class="popup-body">
+          ${e.image ? `<img src="{{ asset('storage') }}/${e.image}" alt="${e.name}">` : ''}
+          <span class="popup-cat event">Event</span>
+          <div class="popup-title">${e.name}</div>
+          <small class="text-muted d-block mb-2">
+            <i class="fas fa-map-marker-alt me-1"></i>
+            ${e.location || 'Tanjungpinang'}
+          </small>
+          <div class="d-grid gap-1 mt-2">
+            <a href="${gmapsUrl}" target="_blank"
+               class="btn btn-sm text-white"
+               style="background:#2670E8;">
+              <i class="fas fa-directions me-1"></i> Petunjuk Arah
+            </a>
+          </div>
+        </div>
+      `);
+
+      clusterGroup.addLayer(m);
+      markers.event.push(m);
+    }
   });
-  if(allCoords.length > 1) {
+  
+  // Fit bounds awal berdasarkan seluruh lokasi wisata
+  const allCoords = [];
+
+  tourisms.forEach(t => {
+    if (t.latitude != null && t.longitude != null) {
+      allCoords.push([t.latitude, t.longitude]);
+    }
+  });
+
+  if (allCoords.length > 1) {
     const group = L.featureGroup(allCoords.map(c => L.marker(c)));
     map.fitBounds(group.getBounds().pad(0.15), { maxZoom: 15 });
   }
 
+  
   // LOGIKA FILTER MARKER
   const filterBtns = document.querySelectorAll('.filter-btn');
 
@@ -394,13 +442,17 @@
 
       const selectedCat = btn.dataset.category;
 
-      // Sembunyikan/tampilkan layer marker
+      // Sembunyikan/tampilkan marker berdasarkan kategori
       Object.keys(markers).forEach(cat => {
         markers[cat].forEach(m => {
           if (selectedCat === 'all' || selectedCat === cat) {
-            if (!map.hasLayer(m)) map.addLayer(m);
+            if (!clusterGroup.hasLayer(m)) {
+              clusterGroup.addLayer(m);
+            }
           } else {
-            if (map.hasLayer(m)) map.removeLayer(m);
+            if (clusterGroup.hasLayer(m)) {
+              clusterGroup.removeLayer(m);
+            }
           }
         });
       });

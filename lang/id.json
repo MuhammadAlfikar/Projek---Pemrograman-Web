@@ -1,0 +1,6 @@
+{
+    "passwords.sent": "Permintaan reset password berhasil diproses. Silakan periksa email Anda.",
+    "passwords.user": "Kami tidak dapat menemukan pengguna dengan alamat email tersebut.",
+    "passwords.throttled": "Silakan tunggu sebelum mencoba kembali.",
+    "passwords.token": "Tautan reset password tidak valid atau sudah kedaluwarsa."
+}

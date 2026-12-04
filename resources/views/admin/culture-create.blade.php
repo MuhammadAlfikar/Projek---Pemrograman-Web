@@ -9,7 +9,19 @@
       <h4 class="mb-0">Tambah Budaya Baru</h4>
     </div>
     <div class="card-body">
-      <form method="POST" action="{{ route('admin.cultures.store') }}" enctype="multipart/form-data">
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <strong>Data belum berhasil disimpan:</strong>
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('admin.cultures.store') }}" enctype="multipart/form-data">
         @csrf
         
         <div class="mb-3">
@@ -76,8 +88,17 @@
         </div>
 
         <div class="mb-3 form-check">
-          <input type="checkbox" name="is_featured" class="form-check-input" id="is_featured" {{ old('is_featured') ? 'checked' : '' }}>
-          <label class="form-check-label" for="is_featured">Tampilkan di Beranda (Featured)</label>
+          <input type="hidden" name="is_featured" value="0">
+            <input type="checkbox"
+                  name="is_featured"
+                  class="form-check-input"
+                  id="is_featured"
+                  value="1"
+                  {{ old('is_featured') == '1' ? 'checked' : '' }}>
+
+            <label class="form-check-label" for="is_featured">
+                Tampilkan di Beranda (Featured)
+        </label>
         </div>
 
         <button type="submit" class="btn btn-primary">Simpan</button>

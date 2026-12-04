@@ -149,9 +149,9 @@
         {{-- GAMBAR UTAMA --}}
         <div class="detail-hero-wrap">
           <img
-            src="{{ $culture->image ?? 'https://via.placeholder.com/900x500?text=Budaya' }}"
-            class="detail-hero-img"
-            alt="{{ $culture->name }}"
+              src="{{ $culture->image ? asset('storage/' . $culture->image) : 'https://via.placeholder.com/900x500?text=Budaya' }}"
+              class="detail-hero-img"
+              alt="{{ $culture->name }}"
           >
         </div>
 

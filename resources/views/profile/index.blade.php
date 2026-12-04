@@ -293,7 +293,7 @@
 
             <div class="mb-3">
               <label class="form-label-custom">Kata Sandi Baru</label>
-              <input type="password" name="new_password" class="form-control-custom @error('new_password') is-invalid @enderror" placeholder="Minimal 6 karakter" required>
+              <input type="password" name="new_password" class="form-control-custom @error('new_password') is-invalid @enderror" placeholder="Minimal 8 karakter" required>
               @error('new_password') <div class="text-danger small mt-1 fw-bold">{{ $message }}</div> @enderror
             </div>
 

@@ -212,9 +212,9 @@
             <div class="event-card">
               <div class="event-card-img-wrap">
                 <img
-                  src="{{ $event->image ?? 'https://via.placeholder.com/600x240?text=Event' }}"
-                  class="event-card-img"
-                  alt="{{ $event->name }}"
+                    src="{{ $event->image ? asset('storage/' . $event->image) : 'https://via.placeholder.com/600x240?text=Event' }}"
+                    class="event-card-img"
+                    alt="{{ $event->name }}"
                 >
               </div>
               <div class="event-card-body">
