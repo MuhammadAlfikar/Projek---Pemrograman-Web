@@ -63,19 +63,40 @@ class CartCheckoutTest extends TestCase
 
     public function test_checkout_creates_order_and_decrements_stock(): void
     {
-        $buyer = User::create(['name' => 'Buyer Checkout', 'email' => 'buyer-checkout-cart@example.test', 'password' => 'password', 'role' => 'buyer']);
-        $product = $this->product(5);
-
-        $this->actingAs($buyer)->post(route('cart.add', $product->id), ['quantity' => 2]);
-        $response = $this->actingAs($buyer)->post(route('checkout.process'), [
-            'shipping_name' => 'Buyer Checkout',
-            'shipping_phone' => '08123456789',
-            'shipping_address' => 'Tanjungpinang',
+        $buyer = User::create([
+            'name' => 'Buyer Checkout',
+            'email' => 'buyer-checkout-cart@example.test',
+            'password' => 'password',
+            'role' => 'buyer',
         ]);
 
+        $product = $this->product(5);
+
+        $this->actingAs($buyer)->post(
+            route('cart.add', $product->id),
+            ['quantity' => 2]
+        );
+
+        $response = $this->actingAs($buyer)->post(
+            route('checkout.process'),
+            [
+                'shipping_name' => 'Buyer Checkout',
+                'shipping_phone' => '08123456789',
+                'shipping_address' => 'Tanjungpinang',
+                'shipping_area' => 'tanjungpinang',
+                'payment_method' => 'cod',
+            ]
+        );
+
         $response->assertRedirect();
-        $this->assertDatabaseHas('orders', ['user_id' => $buyer->id, 'subtotal' => 20000]);
+
+        $this->assertDatabaseHas('orders', [
+            'user_id' => $buyer->id,
+            'subtotal' => 20000,
+        ]);
+
         $this->assertSame(3, $product->fresh()->stock);
         $this->assertDatabaseCount('carts', 0);
     }
+
 }
