@@ -294,6 +294,11 @@
         </a>
       </li>
       <li class="sidebar-item">
+          <a href="{{ route('umkm.reviews') }}" class="sidebar-link">
+              <i class="fas fa-star"></i> Ulasan Produk
+          </a>
+      </li>
+      <li class="sidebar-item">
         <a href="{{ route('umkm.location.edit') }}" class="sidebar-link">
           <i class="fas fa-map-marker-alt"></i> Lokasi Toko
         </a>

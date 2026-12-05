@@ -28,7 +28,11 @@
           <tbody>
             @forelse($umkms as $umkm)
               <tr>
-                <td>{{ $umkm->name }}</td>
+                <td>
+                    <a href="{{ route('admin.umkm.detail', $umkm->id) }}">
+                        {{ $umkm->name }}
+                    </a>
+                </td>
                 <td>{{ $umkm->user->name ?? '-' }}<br><small class="text-muted">{{ $umkm->user->email ?? '' }}</small></td>
                 <td>{{ $umkm->phone ?? '-' }}</td>
                 <td>

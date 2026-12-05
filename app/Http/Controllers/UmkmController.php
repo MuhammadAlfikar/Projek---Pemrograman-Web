@@ -336,4 +336,21 @@ class UmkmController extends Controller
             'Status item pesanan berhasil diperbarui.'
         );
     }
+
+    public function reviews()
+    {
+        $umkm = $this->getApprovedUmkm();
+
+        $reviews = \App\Models\Review::with([
+            'user',
+            'product',
+        ])
+            ->whereHas('product', function ($query) use ($umkm) {
+                $query->where('umkm_id', $umkm->id);
+            })
+            ->latest()
+            ->paginate(10);
+
+        return view('umkm.reviews', compact('umkm', 'reviews'));
+    }
 }

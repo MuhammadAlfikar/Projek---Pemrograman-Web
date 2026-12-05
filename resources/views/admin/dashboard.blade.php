@@ -247,10 +247,13 @@
         <a href="{{ route('admin.tourisms') }}" class="sidebar-link">Kelola Wisata</a>
       </li>
       <li class="sidebar-item">
-        <a href="{{ route('admin.umkms') }}" class="sidebar-link">Kelola Produk</a>
+          <a href="{{ route('admin.products') }}" class="sidebar-link">Kelola Produk</a>
       </li>
       <li class="sidebar-item">
-        <a href="{{ route('admin.events') }}" class="sidebar-link">Event</a>
+          <a href="{{ route('admin.umkms') }}" class="sidebar-link">Kelola UMKM</a>
+      </li>
+      <li class="sidebar-item">
+          <a href="{{ route('admin.events') }}" class="sidebar-link">Event</a>
       </li>
       <li class="sidebar-item">
         <a href="{{ route('marketplace') }}" class="sidebar-link">Ulasan</a>
@@ -332,7 +335,6 @@
         </div>
       </div>
      </div>
-
      <div class="panel-card mb-4">
        <div class="panel-title">Ringkasan Pembayaran</div>
        <div class="row g-3">
@@ -341,7 +343,89 @@
          <div class="col-md-3"><div class="text-muted small">Sudah Dibayar</div><div class="fs-4 fw-bold text-success">{{ $stats['paid_orders'] }}</div></div>
          <div class="col-md-3"><div class="text-muted small">Pembayaran Gagal</div><div class="fs-4 fw-bold text-danger">{{ $stats['failed_payments'] }}</div></div>
        </div>
-       <div class="border-top mt-3 pt-3"><strong>Total omzet lunas:</strong> Rp {{ number_format($stats['paid_revenue'], 0, ',', '.') }}</div>
+       <div class="border-top mt-3 pt-3">
+          <h6 class="fw-bold mb-3">5 Pembayaran Terbaru</h6>
+
+          <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                  <thead>
+                      <tr>
+                          <th>No. Pesanan</th>
+                          <th>Pembeli</th>
+                          <th>Metode</th>
+                          <th>Total</th>
+                          <th>Status Pembayaran</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      @forelse($recent_payments as $payment)
+                          <tr>
+                              <td>{{ $payment->order_number }}</td>
+                              <td>{{ $payment->user->name ?? '-' }}</td>
+                              <td>{{ \App\Models\Order::paymentMethodLabel($payment->payment_method) }}</td>
+                              <td>Rp {{ number_format($payment->total, 0, ',', '.') }}</td>
+                              <td>
+                                  @php
+                                      $paymentBadge = [
+                                          'paid' => 'success',
+                                          'waiting_verification' => 'warning',
+                                          'unpaid' => 'secondary',
+                                          'failed' => 'danger',
+                                      ][$payment->payment_status] ?? 'secondary';
+                                  @endphp
+                                  <span class="badge bg-{{ $paymentBadge }}">
+                                      {{ \App\Models\Order::paymentStatusLabel($payment->payment_status) }}
+                                  </span>
+                              </td>
+                          </tr>
+                      @empty
+                          <tr>
+                              <td colspan="5" class="text-center text-muted">
+                                  Belum ada data pembayaran.
+                              </td>
+                          </tr>
+                      @endforelse
+                  </tbody>
+              </table>
+          </div>
+      </div>
+      <div class="border-top mt-3 pt-3 text-end">
+          <strong>Total Omzet Lunas:</strong>
+          <span class="text-success fw-bold fs-5">
+              Rp {{ number_format($stats['paid_revenue'], 0, ',', '.') }}
+          </span>
+      </div>
+      {{-- Tabel Rincian Omzet --}}
+      <div class="mt-4">
+          <h6 class="fw-bold mb-3">Rincian Omzet Berdasarkan Metode Pembayaran</h6>
+
+          <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                  <thead>
+                      <tr>
+                          <th>Metode Pembayaran</th>
+                          <th>Transaksi Lunas</th>
+                          <th>Total Omzet</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      @forelse($revenue_summary as $revenue)
+                          <tr>
+                              <td>{{ \App\Models\Order::paymentMethodLabel($revenue->payment_method) }}</td>
+                              <td>{{ $revenue->total_transactions }}</td>
+                              <td>Rp {{ number_format($revenue->total_revenue, 0, ',', '.') }}</td>
+                          </tr>
+                      @empty
+                          <tr>
+                              <td colspan="3" class="text-center text-muted">
+                                  Belum ada transaksi lunas.
+                              </td>
+                          </tr>
+                      @endforelse
+                  </tbody>
+              </table>
+          </div>
+      </div>
      </div>
 
      {{-- AREA KONTEN BAWAH: STATISTIK PENGUNJUNG & PESANAN TERBARU --}}

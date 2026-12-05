@@ -236,6 +236,28 @@
           @enderror
         </div>
 
+        {{-- PILIH ROLE --}}
+        <div class="form-group-custom">
+            <label for="role">Daftar Sebagai</label>
+            <select
+                name="role"
+                id="role"
+                class="form-control-custom @error('role') is-invalid @enderror"
+                required
+            >
+                <option value="buyer" {{ old('role', 'buyer') === 'buyer' ? 'selected' : '' }}>
+                    Pembeli
+                </option>
+                <option value="seller" {{ old('role') === 'seller' ? 'selected' : '' }}>
+                    Seller UMKM
+                </option>
+            </select>
+
+            @error('role')
+                <span class="field-error-text">{{ $message }}</span>
+            @enderror
+        </div>
+        
         {{-- PASSWORD --}}
         <div class="form-group-custom">
           <label>Password</label>

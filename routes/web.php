@@ -238,6 +238,9 @@ Route::middleware(['auth', 'role:seller'])
         Route::get('/orders', [UmkmController::class, 'orders'])
             ->name('umkm.orders');
 
+        Route::get('/reviews', [UmkmController::class, 'reviews'])
+            ->name('umkm.reviews');
+
         Route::put('/order-items/{orderItem}', [UmkmController::class, 'orderUpdate'])
             ->name('umkm.order-items.update');
     });
@@ -258,6 +261,13 @@ Route::middleware(['auth', 'role:admin'])
         // UMKM
         Route::get('/umkms', [AdminController::class, 'umkms'])
             ->name('admin.umkms');
+
+        Route::get('/umkms/{id}', [AdminController::class, 'umkmDetail'])
+            ->name('admin.umkm.detail');
+            
+        // Produk
+        Route::get('/products', [AdminController::class, 'products'])
+            ->name('admin.products');
 
         Route::put('/umkms/{id}/approve', [AdminController::class, 'umkmApprove'])
             ->name('admin.umkm.approve');

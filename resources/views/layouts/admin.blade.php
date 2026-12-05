@@ -185,7 +185,10 @@
         <a href="{{ route('admin.tourisms') }}" class="sidebar-link {{ request()->routeIs('admin.tourisms*') ? 'active' : '' }}">Kelola Wisata</a>
       </li>
       <li class="sidebar-item">
-        <a href="{{ route('admin.umkms') }}" class="sidebar-link {{ request()->routeIs('admin.umkms*') ? 'active' : '' }}">Kelola Produk</a>
+          <a href="{{ route('admin.products') }}" class="sidebar-link {{ request()->routeIs('admin.products*') ? 'active' : '' }}">Kelola Produk</a>
+      </li>
+      <li class="sidebar-item">
+          <a href="{{ route('admin.umkms') }}" class="sidebar-link {{ request()->routeIs('admin.umkms*') ? 'active' : '' }}">Kelola UMKM</a>
       </li>
       <li class="sidebar-item">
         <a href="{{ route('admin.events') }}" class="sidebar-link {{ request()->routeIs('admin.events*') ? 'active' : '' }}">Event</a>

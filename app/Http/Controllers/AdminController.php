@@ -40,10 +40,29 @@ class AdminController extends Controller
         ];
 
         $recent_orders = Order::with('user', 'items')->latest()->limit(10)->get();
+        $recent_payments = Order::with('user')
+            ->whereIn('payment_status', ['paid', 'waiting_verification', 'unpaid', 'failed'])
+            ->latest()
+            ->limit(5)
+            ->get();
+        $revenue_summary = Order::select(
+            'payment_method',
+            DB::raw('COUNT(*) as total_transactions'),
+            DB::raw('SUM(total) as total_revenue')
+        )
+            ->where('payment_status', 'paid')
+            ->groupBy('payment_method')
+            ->get();
         $recent_users = User::latest()->limit(5)->get();
         $pending_umkms = Umkm::where('status', 'pending')->latest()->limit(5)->get();
-
-        return view('admin.dashboard', compact('stats', 'recent_orders', 'recent_users', 'pending_umkms'));
+        return view('admin.dashboard', compact(
+            'stats',
+            'recent_orders',
+            'recent_users',
+            'pending_umkms',
+            'recent_payments',
+            'revenue_summary'
+        ));
     }
 
     public function umkms()
@@ -51,6 +70,21 @@ class AdminController extends Controller
         $umkms = Umkm::with('user')->latest()->paginate(10);
 
         return view('admin.umkms', compact('umkms'));
+    }
+
+    public function umkmDetail($id)
+    {
+        $umkm = Umkm::with('user')->findOrFail($id);
+
+        return view('admin.umkm-detail', compact('umkm'));
+    }
+    public function products()
+    {
+        $products = Product::with(['umkm', 'category'])
+            ->latest()
+            ->paginate(10);
+
+        return view('admin.products', compact('products'));
     }
 
     public function umkmApprove($id)
