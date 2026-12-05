@@ -360,25 +360,38 @@
 <section class="content-section-white">
   <div class="container">
     <h2 class="home-section-title">Budaya Tanjungpinang</h2>
+
     <div class="row g-4">
       @foreach($featured_cultures as $culture)
-        <div class="col-md-4 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-3">
           <div class="home-card">
             <img
-                  src="{{ $culture->image ? asset('storage/' . $culture->image) : 'https://via.placeholder.com/400x200?text=Budaya' }}"
-                  class="card-img-top"
-                  alt="{{ $culture->name }}"
-              >
+              src="{{ $culture->image ? asset('storage/' . $culture->image) : 'https://via.placeholder.com/400x200?text=Budaya' }}"
+              class="card-img-top"
+              alt="{{ $culture->name }}"
+            >
+
+            <div class="card-body">
               <h5 class="card-title">{{ $culture->name }}</h5>
-              <p class="card-text">{{ Str::limit($culture->short_description, 100) }}</p>
-              <a href="{{ route('cultures.detail', $culture->slug) }}" class="btn-lihat">Lihat Detail</a>
+              <p class="card-text">
+                {{ Str::limit($culture->short_description, 100) }}
+              </p>
+              <a
+                href="{{ route('cultures.detail', $culture->slug) }}"
+                class="btn-lihat"
+              >
+                Lihat Detail
+              </a>
             </div>
           </div>
         </div>
       @endforeach
     </div>
+
     <div class="mt-4">
-      <a href="{{ route('cultures') }}" class="btn-lihat-all">Lihat Semua Budaya</a>
+      <a href="{{ route('cultures') }}" class="btn-lihat-all">
+        Lihat Semua Budaya
+      </a>
     </div>
   </div>
 </section>

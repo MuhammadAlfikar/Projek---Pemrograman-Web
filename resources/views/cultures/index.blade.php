@@ -118,7 +118,6 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    margin-bottom: 24px;
   }
   .culture-card:hover {
     transform: translateY(-5px);
@@ -167,10 +166,18 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    margin-top: auto;
   }
   .culture-card-location {
+    flex: 1;
+    min-width: 0;
     font-size: 0.8rem;
+    line-height: 1.5;
     color: #999;
+    overflow-wrap: break-word;
+  }
+  .culture-card-footer .btn-detail {
+    flex-shrink: 0;
   }
   .btn-detail {
     background: #105746;
@@ -195,14 +202,53 @@
   .empty-state i { font-size: 3rem; margin-bottom: 16px; color: #ddd; }
 
   /* PAGINATION */
-  .pagination .page-link { color: #105746; }
-  .pagination .page-item.active .page-link { background: #105746; border-color: #105746; color: #fff; }
+  .pagination {
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 0;
+  }
+
+  .pagination .page-link {
+      color: #105746;
+      border: 1px solid #dce8e2;
+      border-radius: 8px;
+      min-width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      transition: all 0.2s ease;
+  }
+
+  .pagination .page-link:hover {
+      background: #eaf3ef;
+      border-color: #105746;
+      color: #105746;
+  }
+
+  .pagination .page-item.active .page-link {
+      background: #105746;
+      border-color: #105746;
+      color: #fff;
+  }
+
+  .pagination .page-item.disabled .page-link {
+      color: #aaa;
+      background: #f5f5f5;
+  }
+
+  .pagination-arrow {
+      font-size: 22px;
+      line-height: 1;
+      font-weight: 400;
+  }
 
   @media (max-width: 767px) {
-    .culture-header h1 { font-size: 1.7rem; }
-    .filter-bar { position: static; }
-    .filter-inner { flex-direction: column; align-items: flex-start; }
-    .culture-search { width: 100%; }
+      .pagination {
+          flex-wrap: wrap;
+          justify-content: center;
+      }
   }
 </style>
 @endsection
@@ -246,7 +292,7 @@
     <div class="container">
       <div class="row g-4" id="culture-grid">
         @forelse($cultures as $culture)
-          <div class="col-md-6 culture-item"
+          <div class="col-12 col-sm-6 col-lg-3 culture-item"
                data-category="{{ strtolower($culture->category->name ?? 'semua') }}">
             <div class="culture-card">
               <img
@@ -289,7 +335,7 @@
 
       {{-- PAGINATION --}}
       <div class="d-flex justify-content-center mt-4">
-        {{ $cultures->links() }}
+        {{ $cultures->links('vendor.pagination.bootstrap-5') }}
       </div>
     </div>
   </div>
@@ -309,24 +355,6 @@
       params.set('category', btn.dataset.category);
       params.delete('page');
       window.location.href = `${window.location.pathname}?${params.toString()}`;
-      return;
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      const cat = btn.dataset.category;
-      let visible = 0;
-
-      items.forEach(item => {
-        const itemCat = item.dataset.category;
-        if (cat === 'semua' || itemCat.includes(cat)) {
-          item.style.display = '';
-          visible++;
-        } else {
-          item.style.display = 'none';
-        }
-      });
-
-      noResult.style.display = visible === 0 ? 'block' : 'none';
     });
   });
 </script>

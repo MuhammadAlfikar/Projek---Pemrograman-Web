@@ -155,7 +155,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-  }
+    margin-top: auto;
+}
   .tourism-card-location {
     font-size: 0.8rem;
     color: #999;
@@ -183,14 +184,53 @@
   .empty-state i { font-size: 3rem; margin-bottom: 16px; color: #ddd; }
 
   /* PAGINATION */
-  .pagination .page-link { color: #105746; }
-  .pagination .page-item.active .page-link { background: #105746; border-color: #105746; color: #fff; }
+  .pagination {
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 0;
+  }
+
+  .pagination .page-link {
+      color: #105746;
+      border: 1px solid #dce8e2;
+      border-radius: 8px;
+      min-width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      transition: all 0.2s ease;
+  }
+
+  .pagination .page-link:hover {
+      background: #eaf3ef;
+      border-color: #105746;
+      color: #105746;
+  }
+
+  .pagination .page-item.active .page-link {
+      background: #105746;
+      border-color: #105746;
+      color: #fff;
+  }
+
+  .pagination .page-item.disabled .page-link {
+      color: #aaa;
+      background: #f5f5f5;
+  }
+
+  .pagination-arrow {
+      font-size: 22px;
+      line-height: 1;
+      font-weight: 400;
+  }
 
   @media (max-width: 767px) {
-    .tourism-header h1 { font-size: 1.7rem; }
-    .filter-bar { position: static; }
-    .filter-inner { flex-direction: column; align-items: flex-start; }
-    .tourism-search { width: 100%; }
+      .pagination {
+          flex-wrap: wrap;
+          justify-content: center;
+      }
   }
 </style>
 @endsection
@@ -232,7 +272,7 @@
     <div class="container">
       <div class="row g-4" id="tourism-grid">
         @forelse($tourisms as $tourism)
-          <div class="col-md-6 tourism-item"
+          <div class="col-12 col-sm-6 col-lg-3 tourism-item"
                data-name="{{ strtolower($tourism->name) }}"
                data-desc="{{ strtolower($tourism->short_description ?? '') }}">
             <div class="tourism-card">
@@ -274,7 +314,7 @@
 
       {{-- PAGINATION --}}
       <div class="d-flex justify-content-center mt-4">
-        {{ $tourisms->links() }}
+        {{ $tourisms->links('vendor.pagination.bootstrap-5') }}
       </div>
     </div>
   </div>

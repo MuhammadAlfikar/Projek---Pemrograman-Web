@@ -123,9 +123,26 @@
   }
 
   @media (max-width: 768px) {
-    .detail-hero-wrap { height: 260px; }
-    .detail-title { font-size: 1.9rem; }
-    .content-card-box { padding: 24px; }
+      .breadcrumb-wrap {
+          padding: 24px 16px 15px;
+      }
+
+      .breadcrumb-custom {
+          line-height: 1.6;
+          overflow-wrap: anywhere;
+      }
+
+      .detail-hero-wrap {
+          height: 260px;
+      }
+
+      .detail-title {
+          font-size: 1.9rem;
+      }
+
+      .content-card-box {
+          padding: 24px;
+      }
   }
 </style>
 @endsection
