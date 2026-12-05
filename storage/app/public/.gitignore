@@ -1,2 +1,10 @@
 *
 !.gitignore
+!cultures
+!cultures/**
+!events
+!events/**
+!products
+!products/**
+!tourisms
+!tourisms/**
