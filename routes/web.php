@@ -181,7 +181,7 @@ Route::middleware(['auth', 'role:buyer'])->group(function () {
 
     // Pembayaran manual
     Route::post('/orders/{id}/payment-proof', [OrderController::class, 'uploadPaymentProof'])
-        ->name('orders.payment-proof');
+        ->name('orders.payment-proof.upload');
 
     // Pembatalan pesanan
     Route::put('/orders/{id}/cancel', [OrderController::class, 'cancel'])

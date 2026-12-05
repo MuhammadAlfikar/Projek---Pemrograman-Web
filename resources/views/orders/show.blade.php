@@ -430,7 +430,7 @@
                         )
                             <form
                                 method="POST"
-                                action="{{ route('orders.payment-proof', $order->id) }}"
+                                action="{{ route('orders.payment-proof.upload', $order->id) }}"
                                 enctype="multipart/form-data"
                                 class="mb-3"
                             >
